@@ -36,6 +36,56 @@ def contains_any(text, terms):
     return any(contains_term(text, term) for term in terms)
 
 
+ROLE_SECTION_HEADINGS = [
+    r"what you(?:'|â€™)ll do",
+    r"what you will do",
+    r"responsibilities",
+    r"key responsibilities",
+    r"the role",
+    r"about the role",
+    r"role overview",
+    r"what we are looking for",
+    r"what you(?:'|â€™)ll bring",
+    r"what you will bring",
+    r"required qualifications",
+    r"minimum qualifications",
+    r"basic qualifications",
+    r"requirements",
+    r"your impact",
+    r"day to day",
+]
+
+
+def extract_role_specific_text(description):
+    raw = str(description or "")
+
+    if not raw.strip():
+        return ""
+
+    heading_pattern = re.compile(
+        r"(?im)^\s*(?:"
+        + "|".join(ROLE_SECTION_HEADINGS)
+        + r")\s*:?\s*$"
+    )
+
+    matches = list(heading_pattern.finditer(raw))
+
+    if not matches:
+        inline_pattern = re.compile(
+            r"(?i)\b(?:"
+            + "|".join(ROLE_SECTION_HEADINGS)
+            + r")\s*:?\s*"
+        )
+        inline_match = inline_pattern.search(raw)
+
+        if inline_match:
+            return raw[inline_match.start():]
+
+        return raw
+
+    return raw[matches[0].start():]
+
+
 EXCLUDED_TITLE_PATTERNS = [
     r"\bsales\b",
     r"\baccount executive\b",
@@ -53,9 +103,13 @@ EXCLUDED_TITLE_PATTERNS = [
     r"\bcustomer support\b",
     r"\bcustomer success\b",
     r"\bdata analyst\b",
+    r"\bdata engineer\b",
+    r"\bstaff data\b",
+    r"\bdata scientist\b",
     r"\bdesigner\b",
     r"\bgraphic design\b",
 ]
+
 
 ROLE_INDICATORS = [
     "architect",
@@ -72,6 +126,7 @@ ROLE_INDICATORS = [
     "technical lead",
 ]
 
+
 SENIORITY_INDICATORS = [
     "senior",
     "lead",
@@ -83,17 +138,10 @@ SENIORITY_INDICATORS = [
     "architect",
 ]
 
-# Each group represents one skill concept.
-# Synonyms within a group do not generate duplicate points.
+
 SKILL_SYNONYMS = {
-    "Azure": [
-        "azure",
-        "microsoft azure",
-    ],
-    "AWS": [
-        "aws",
-        "amazon web services",
-    ],
+    "Azure": ["azure", "microsoft azure"],
+    "AWS": ["aws", "amazon web services"],
     "Kubernetes": [
         "kubernetes",
         "k8s",
@@ -103,71 +151,32 @@ SKILL_SYNONYMS = {
         "amazon eks",
         "elastic kubernetes service",
     ],
-    "Terraform": [
-        "terraform",
-        "terraform modules",
-    ],
-    "Ansible": [
-        "ansible",
-    ],
+    "Terraform": ["terraform", "terraform modules"],
+    "Ansible": ["ansible"],
     "CI/CD": [
         "ci cd",
         "continuous integration",
         "continuous delivery",
         "continuous deployment",
     ],
-    "GitHub Actions": [
-        "github actions",
-    ],
-    "Azure DevOps": [
-        "azure devops",
-        "ado",
-    ],
-    "Jenkins": [
-        "jenkins",
-    ],
-    "Docker": [
-        "docker",
-        "containerization",
-        "containers",
-    ],
-    "Helm": [
-        "helm",
-        "helm charts",
-    ],
-    "Python": [
-        "python",
-        "python3",
-    ],
-    "Linux": [
-        "linux",
-    ],
+    "GitHub Actions": ["github actions"],
+    "Azure DevOps": ["azure devops", "ado"],
+    "Jenkins": ["jenkins"],
+    "Docker": ["docker", "containerization", "containers"],
+    "Helm": ["helm", "helm charts"],
+    "Python": ["python", "python3"],
+    "Linux": ["linux"],
     "Elasticsearch": [
         "elasticsearch",
         "elastic stack",
         "elastic search",
     ],
-    "Kibana": [
-        "kibana",
-    ],
-    "Databricks": [
-        "databricks",
-        "azure databricks",
-    ],
-    "Hadoop": [
-        "hadoop",
-    ],
-    "Spark": [
-        "spark",
-        "apache spark",
-        "pyspark",
-    ],
-    "Prometheus": [
-        "prometheus",
-    ],
-    "Grafana": [
-        "grafana",
-    ],
+    "Kibana": ["kibana"],
+    "Databricks": ["databricks", "azure databricks"],
+    "Hadoop": ["hadoop"],
+    "Spark": ["spark", "apache spark", "pyspark"],
+    "Prometheus": ["prometheus"],
+    "Grafana": ["grafana"],
     "Azure Functions": [
         "azure functions",
         "azure function app",
@@ -179,22 +188,13 @@ SKILL_SYNONYMS = {
         "microsoft entra",
         "active directory",
     ],
-    "OIDC": [
-        "oidc",
-        "openid connect",
-    ],
-    "RBAC": [
-        "rbac",
-        "role based access control",
-    ],
+    "OIDC": ["oidc", "openid connect"],
+    "RBAC": ["rbac", "role based access control"],
     "Infrastructure as Code": [
         "infrastructure as code",
         "iac",
     ],
-    "SRE": [
-        "sre",
-        "site reliability engineering",
-    ],
+    "SRE": ["sre", "site reliability engineering"],
     "Platform Engineering": [
         "platform engineering",
         "developer platform",
@@ -211,13 +211,87 @@ SKILL_SYNONYMS = {
         "technical direction",
         "engineering leadership",
     ],
-    "Agile": [
-        "agile",
-        "agile methodology",
+    "Agile": ["agile", "agile methodology"],
+    "Scrum": ["scrum"],
+    "Cloud Architecture": [
+        "cloud architecture",
+        "cloud architect",
+        "cloud solution architecture",
+        "cloud solutions architecture",
+        "multi cloud architecture",
+        "hybrid cloud architecture",
     ],
-    "Scrum": [
-        "scrum",
+    "Cloud Infrastructure": [
+        "cloud infrastructure",
+        "infrastructure architecture",
+        "cloud environments",
+        "cloud operations",
+        "compute infrastructure",
     ],
+    "CloudFormation": [
+        "cloudformation",
+        "aws cloudformation",
+    ],
+    "GitLab CI": [
+        "gitlab ci",
+        "gitlab ci cd",
+        "gitlab pipelines",
+    ],
+    "Monitoring & Observability": [
+        "observability",
+        "monitoring",
+        "metrics and logging",
+        "distributed tracing",
+        "application performance monitoring",
+        "infrastructure monitoring",
+    ],
+    "FinOps": [
+        "finops",
+        "cloud cost optimization",
+        "cloud cost management",
+        "cost optimization",
+        "cloud economics",
+    ],
+    "Incident Management": [
+        "incident management",
+        "incident response",
+        "production incidents",
+        "major incident management",
+        "on call",
+    ],
+    "Disaster Recovery": [
+        "disaster recovery",
+        "business continuity",
+        "high availability",
+        "fault tolerance",
+        "resilience engineering",
+    ],
+    "Automation": [
+        "infrastructure automation",
+        "deployment automation",
+        "configuration management",
+        "operational automation",
+        "automated provisioning",
+    ],
+    "Security & IAM": [
+        "identity and access management",
+        "identity management",
+        "access management",
+        "cloud security",
+        "security architecture",
+        "authentication and authorization",
+    ],
+    "Networking": [
+        "cloud networking",
+        "virtual networks",
+        "vpc",
+        "network architecture",
+        "load balancing",
+        "private endpoints",
+    ],
+    "Bash": ["bash", "shell scripting"],
+    "PowerShell": ["powershell"],
+    "Alertmanager": ["alertmanager"],
 }
 
 
@@ -231,13 +305,91 @@ LEADERSHIP_SIGNALS = [
     "stakeholder management",
     "engineering leadership",
     "technical direction",
+    "technical ownership",
     "ownership",
     "reliability",
     "enterprise architecture",
     "mentoring",
     "cross functional leadership",
     "system design",
+    "scalable systems",
+    "architecture decisions",
+    "design decisions",
+    "engineering standards",
+    "operational excellence",
+    "cross team collaboration",
+    "production support",
+    "service reliability",
 ]
+
+
+BACKEND_ENGINEERING_SIGNALS = [
+    "backend services",
+    "backend engineering",
+    "backend development",
+    "go services",
+    "event driven services",
+    "kafka",
+    "postgres",
+    "nosql",
+    "redis",
+    "rest apis",
+    "api development",
+    "ui development",
+    "production code",
+]
+
+
+CLOUD_PLATFORM_SIGNALS = [
+    "cloud infrastructure",
+    "cloud architecture",
+    "platform engineering",
+    "developer platform",
+    "developer experience",
+    "infrastructure as code",
+    "terraform",
+    "ansible",
+    "cloud migration",
+    "kubernetes platform",
+    "site reliability",
+    "observability",
+    "cloud operations",
+    "infrastructure automation",
+]
+
+
+def score_domain_alignment(combined):
+    """
+    Maximum penalty: 15 points.
+    Distinguishes backend product engineering from
+    cloud/platform engineering.
+    """
+    backend_matches = [
+        signal for signal in BACKEND_ENGINEERING_SIGNALS
+        if contains_term(combined, signal)
+    ]
+
+    platform_matches = [
+        signal for signal in CLOUD_PLATFORM_SIGNALS
+        if contains_term(combined, signal)
+    ]
+
+    backend_count = len(backend_matches)
+    platform_count = len(platform_matches)
+
+    if backend_count >= 5 and platform_count <= 2:
+        return -15, (
+            "Backend product engineering is dominant; "
+            "limited cloud/platform responsibility"
+        )
+
+    if backend_count >= 3 and platform_count <= 3:
+        return -7.5, (
+            "Mixed backend and cloud/platform responsibilities; "
+            "review primary focus"
+        )
+
+    return 0, "Cloud/platform domain alignment acceptable"
 
 
 def reject_job(job, reason):
@@ -260,14 +412,61 @@ def score_role(title, description, profile):
         if item and item in title
     ]
 
+    architecture_title = contains_any(
+        title,
+        ["architect", "chief architect"]
+    )
+
+    platform_focus = contains_any(
+        title,
+        [
+            "cloud platform",
+            "platform engineering",
+            "platform engineer",
+            "infrastructure platform",
+            "developer platform",
+            "platform infrastructure",
+        ]
+    )
+
+    cloud_engineering_title = (
+        contains_any(title, ["cloud"])
+        and contains_any(
+            title,
+            ["engineer", "engineering", "architect"]
+        )
+    )
+
+    cloud_platform_title = (
+        platform_focus or cloud_engineering_title
+    )
+
+    seniority_confirmed = contains_any(
+        title,
+        SENIORITY_INDICATORS
+    )
+
     if matched_titles:
         points = 20
         reason = "Target role match: " + ", ".join(matched_titles)
+
+    elif architecture_title:
+        points = 20
+        reason = "Architecture role match"
+
+    elif cloud_platform_title and seniority_confirmed:
+        points = 20
+        reason = "Senior cloud/platform engineering role match"
+
+    elif cloud_platform_title:
+        points = 17.5
+        reason = "Cloud/platform engineering role match"
+
     else:
         points = 15
         reason = "Relevant cloud/platform/architecture role"
 
-    if contains_any(title, SENIORITY_INDICATORS):
+    if seniority_confirmed:
         points += 5
         reason += "; seniority confirmed"
 
@@ -289,7 +488,6 @@ def score_skills(combined, profile):
         if contains_any(combined, synonyms):
             matched_groups.append(group)
 
-    # Also support profile skills not covered by the synonym dictionary.
     known_terms = {
         normalize(term)
         for synonyms in SKILL_SYNONYMS.values()
@@ -382,8 +580,6 @@ def score_experience(combined, profile):
 
     candidate_years = int(match.group())
 
-    # Look for experience requirements such as:
-    # 10+ years, 12 years of experience, 10-15 years.
     patterns = [
         r"(\d+)\s*\+\s*years",
         r"(\d+)\s*-\s*(\d+)\s*years",
@@ -416,10 +612,11 @@ def score_experience(combined, profile):
 
 def score_job(job: Job, profile: dict) -> ScoredJob:
     title = normalize(job.title)
-    description = normalize(job.description)
-    combined = f"{title} {description}"
+    role_description = extract_role_specific_text(job.description)
+    role_text = normalize(role_description)
 
-    # 1. Reject excluded seniority and unrelated job families.
+    combined = f"{title} {role_text}"
+
     excluded_keywords = profile.get(
         "exclude_keywords",
         ["intern", "junior", "fresher", "trainee"]
@@ -440,12 +637,11 @@ def score_job(job: Job, profile: dict) -> ScoredJob:
             "Rejected: unrelated job family"
         )
 
-    # 2. Require relevant technical role evidence.
     role_match = contains_any(title, ROLE_INDICATORS)
 
     if not role_match:
-        technical_context = contains_any(
-            combined,
+        role_match = contains_any(
+            role_text,
             [
                 "cloud architecture",
                 "platform engineering",
@@ -455,10 +651,11 @@ def score_job(job: Job, profile: dict) -> ScoredJob:
                 "kubernetes",
                 "cloud infrastructure",
                 "cloud platform",
+                "developer platform",
+                "developer experience",
+                "infrastructure as code",
             ]
         )
-
-        role_match = technical_context
 
     if not role_match:
         return reject_job(
@@ -469,12 +666,10 @@ def score_job(job: Job, profile: dict) -> ScoredJob:
     score = 0.0
     reasons = []
 
-    # 3. Role and seniority: maximum 25.
-    points, reason = score_role(title, description, profile)
+    points, reason = score_role(title, role_text, profile)
     score += points
     reasons.append(f"Role match: {points}/25 - {reason}")
 
-    # 4. Technical skills: maximum 25.
     points, matched_skills = score_skills(combined, profile)
     score += points
 
@@ -488,7 +683,6 @@ def score_job(job: Job, profile: dict) -> ScoredJob:
             "Matched skills: " + ", ".join(matched_skills[:12])
         )
 
-    # 5. Architecture and leadership: maximum 20.
     points, matched_signals = score_leadership(combined)
     score += points
 
@@ -501,7 +695,13 @@ def score_job(job: Job, profile: dict) -> ScoredJob:
             "Evidence: " + ", ".join(matched_signals[:6])
         )
 
-    # 6. India remote eligibility: maximum 15.
+    domain_points, domain_reason = score_domain_alignment(combined)
+    score += domain_points
+
+    reasons.append(
+        f"Domain alignment: {domain_points} - {domain_reason}"
+    )
+
     points, reason, rejection = score_remote(job, profile)
 
     if rejection:
@@ -517,7 +717,6 @@ def score_job(job: Job, profile: dict) -> ScoredJob:
     elif points == 0:
         reasons.append("Remote eligibility score: 0/15")
 
-    # 7. Salary: maximum 10.
     points, reason, rejection = score_salary(job, profile)
 
     if rejection:
@@ -526,7 +725,6 @@ def score_job(job: Job, profile: dict) -> ScoredJob:
     score += points
     reasons.append(f"Salary: {points}/10 - {reason}")
 
-    # 8. Experience alignment: maximum 5.
     points, reason = score_experience(combined, profile)
     score += points
     reasons.append(f"Experience: {points}/5 - {reason}")

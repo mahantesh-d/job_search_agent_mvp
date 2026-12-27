@@ -8,6 +8,7 @@ from app.scoring import (
     score_experience,
     score_skills,
     score_leadership,
+    score_domain_alignment,
 )
 
 
@@ -45,7 +46,7 @@ class TestJobScoring(unittest.TestCase):
             job_id=f"test-{title}-{salary}"
         )
 
-    # Existing tests
+    # Salary and role tests
 
     def test_salary_below_minimum_rejected(self):
         job = self.make_job(salary=50)
@@ -76,6 +77,8 @@ class TestJobScoring(unittest.TestCase):
         job = self.make_job(title="Senior Product Manager")
         result = score_job(job, self.profile)
         self.assertEqual(result.score, 0)
+
+    # Workplace eligibility tests
 
     def test_hybrid_role_rejected(self):
         job = self.make_job(
@@ -130,7 +133,7 @@ class TestJobScoring(unittest.TestCase):
             result.reasons,
         )
 
-    # New balanced scoring tests
+    # Skill recognition tests
 
     def test_aks_and_eks_recognised_as_kubernetes(self):
         points, matched = score_skills(
@@ -150,6 +153,8 @@ class TestJobScoring(unittest.TestCase):
 
         self.assertIn("OIDC", matched)
         self.assertGreater(points, 0)
+
+    # Experience and leadership tests
 
     def test_experience_alignment_for_14_year_candidate(self):
         points, reason = score_experience(
@@ -179,6 +184,41 @@ class TestJobScoring(unittest.TestCase):
         self.assertIn("architecture", matched)
         self.assertIn("team leadership", matched)
 
+    # Domain alignment tests
+
+    def test_backend_dominant_role_receives_full_penalty(self):
+        points, reason = score_domain_alignment(
+            "backend services backend engineering "
+            "backend development go services kafka "
+            "postgres nosql redis rest apis "
+            "cloud infrastructure"
+        )
+
+        self.assertEqual(points, -15)
+        self.assertIn("Backend product engineering", reason)
+
+    def test_mixed_backend_platform_role_receives_partial_penalty(self):
+        points, reason = score_domain_alignment(
+            "backend services kafka postgres "
+            "cloud infrastructure terraform "
+            "platform engineering"
+        )
+
+        self.assertEqual(points, -7.5)
+        self.assertIn("Mixed backend", reason)
+
+    def test_cloud_platform_role_receives_no_penalty(self):
+        points, reason = score_domain_alignment(
+            "cloud architecture terraform ansible "
+            "kubernetes platform observability "
+            "infrastructure automation"
+        )
+
+        self.assertEqual(points, 0)
+        self.assertIn("acceptable", reason)
+
+    # End-to-end scoring tests
+
     def test_final_score_never_exceeds_100(self):
         job = self.make_job(
             description=(
@@ -199,6 +239,61 @@ class TestJobScoring(unittest.TestCase):
 
         self.assertLessEqual(result.score, 100)
         self.assertGreaterEqual(result.score, 0)
+
+    def test_backend_identity_role_does_not_score_as_strong_match(self):
+        job = self.make_job(
+            salary=None,
+            title="Staff Software Engineer, Identity & AI Platform",
+            description=(
+                "Lead backend services for identity management. "
+                "Build event-driven services using Go, Kafka, "
+                "Postgres, NoSQL and Redis. Develop APIs and UI. "
+                "Write production code and lead software engineers "
+                "across multiple teams."
+            ),
+        )
+
+        result = score_job(job, self.profile)
+
+        self.assertLess(
+            result.score,
+            55,
+            "Backend-focused identity engineering should not "
+            "receive a strong cloud-platform match score."
+        )
+
+    def test_cloud_platform_observability_role_scores_well(self):
+        job = self.make_job(
+            salary=None,
+            title="Staff Engineer, Cloud Platform",
+            description=(
+                "Own observability, FinOps, incident management, "
+                "disaster recovery and cloud cost optimization. "
+                "Set technical direction for cloud infrastructure. "
+                "Build automation to improve availability and "
+                "platform reliability."
+            ),
+        )
+
+        result = score_job(job, self.profile)
+
+        self.assertGreaterEqual(result.score, 55)
+
+    def test_principal_cloud_platform_engineer_scores_well(self):
+        job = self.make_job(
+            salary=None,
+            title="Principal Cloud Platform Engineer",
+            description=(
+                "Own cloud infrastructure, developer experience "
+                "and platform engineering. Design and operate "
+                "highly available cloud platforms. Lead technical "
+                "architecture and engineering standards."
+            ),
+        )
+
+        result = score_job(job, self.profile)
+
+        self.assertGreaterEqual(result.score, 55)
 
 
 if __name__ == "__main__":
