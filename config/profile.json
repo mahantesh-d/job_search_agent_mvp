@@ -1,44 +1,91 @@
 {
-  "candidate_name": "Candidate",
+  "candidate_name": "Mahantesh Dhale",
+  "current_company": "Embitel",
+  "current_role": "Senior Architect",
+  "experience_years": "14+",
+  "current_ctc_lpa": 48,
+  "minimum_salary_lpa": 55,
+  "target_salary_lpa": 60,
+  "stretch_salary_lpa": 70,
   "target_titles": [
-    "Senior DevOps Architect",
-    "Cloud Architect",
+    "Senior Architect",
+    "Senior Cloud Architect",
+    "Principal Cloud Architect",
+    "Platform Engineering Architect",
+    "DevOps Architect",
     "Platform Engineering Lead",
-    "DevOps Lead",
     "SRE Lead"
   ],
   "skills": [
-    "Azure",
+    "Microsoft Azure",
     "AWS",
-    "Kubernetes",
+    "Azure Architecture",
+    "Cloud Architecture",
     "AKS",
     "EKS",
+    "Kubernetes",
     "Terraform",
-    "CI/CD",
-    "Docker",
     "Ansible",
+    "CloudFormation",
+    "GitHub Actions",
+    "Azure DevOps",
+    "GitLab CI",
+    "Jenkins",
+    "Docker",
+    "Helm",
     "Python",
+    "Bash",
+    "PowerShell",
     "Linux",
-    "SRE",
-    "Cloud Architecture",
-    "Platform Engineering",
     "Elasticsearch",
-    "Databricks"
+    "Kibana",
+    "Azure Databricks",
+    "Hadoop",
+    "Spark",
+    "Prometheus",
+    "Grafana",
+    "Alertmanager",
+    "Azure Functions",
+    "Azure AD",
+    "OIDC",
+    "RBAC",
+    "CI/CD",
+    "Infrastructure as Code",
+    "SRE",
+    "Platform Engineering",
+    "Cloud Migration",
+    "Technical Leadership",
+    "Agile",
+    "Scrum"
   ],
   "locations": [
     "India",
     "Remote"
   ],
   "remote_preference": "remote",
-  "minimum_salary_lpa": 55,
-  "target_salary_lpa": 80,
-  "years_experience": 15,
+  "preferred_employment": [
+    "full-time"
+  ],
+  "seniority": [
+    "Senior",
+    "Lead",
+    "Principal",
+    "Architect"
+  ],
   "exclude_keywords": [
     "intern",
     "junior",
-    " fresher"
+    "fresher",
+    "trainee"
   ],
-  "preferred_employment": [
-    "full-time"
+  "achievements": [
+    "Delivered approximately 31000 USD cloud resource savings within three months",
+    "Reduced infrastructure provisioning time by 40 percent",
+    "Architected Elasticsearch and Kibana migration workstreams for approximately 175 TB across a 40-node cluster",
+    "Automated Elasticsearch data, indices, users, roles and security migration",
+    "Reduced file ingestion processing from 10 hours to 2 hours",
+    "Automated ServiceNow incident workflows covering more than 200 jobs",
+    "Led DevOps engineering activities across four Agile teams",
+    "Led architecture and delivery for enterprise cloud platforms at Embitel"
   ]
 }

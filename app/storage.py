@@ -16,11 +16,27 @@ def connect():
 
 def save_job(job: ScoredJob):
     con = connect()
-    con.execute('''INSERT OR IGNORE INTO jobs VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)''', (
-        job.job_id, job.title, job.company, job.location, int(job.remote), job.description,
-        job.salary_lpa, job.apply_url, job.source, job.posted_date, job.score,
-        " | ".join(job.reasons), "new"
+    
+    con.execute('''INSERT INTO jobs VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+        ON CONFLICT(job_id) DO UPDATE SET
+        title=excluded.title,
+        company=excluded.company,
+        location=excluded.location,
+        remote=excluded.remote,
+        description=excluded.description,
+        salary_lpa=excluded.salary_lpa,
+        apply_url=excluded.apply_url,
+        source=excluded.source,
+        posted_date=excluded.posted_date,
+        score=excluded.score,
+        reasons=excluded.reasons
+    ''', (
+        job.job_id, job.title, job.company, job.location,
+        int(job.remote), job.description, job.salary_lpa,
+        job.apply_url, job.source, job.posted_date,
+        job.score, " | ".join(job.reasons), "new"
     ))
+
     con.commit()
     con.close()
 

@@ -1,0 +1,14 @@
+
+{
+  "greenhouse_boards": [],
+  "lever_sites": [
+    {
+      "site": "jumpcloud",
+      "company_name": "JumpCloud"
+    },
+    {
+      "site": "tala",
+      "company_name": "Tala"
+    }
+  ]
+}
