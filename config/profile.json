@@ -1,0 +1,44 @@
+{
+  "candidate_name": "Candidate",
+  "target_titles": [
+    "Senior DevOps Architect",
+    "Cloud Architect",
+    "Platform Engineering Lead",
+    "DevOps Lead",
+    "SRE Lead"
+  ],
+  "skills": [
+    "Azure",
+    "AWS",
+    "Kubernetes",
+    "AKS",
+    "EKS",
+    "Terraform",
+    "CI/CD",
+    "Docker",
+    "Ansible",
+    "Python",
+    "Linux",
+    "SRE",
+    "Cloud Architecture",
+    "Platform Engineering",
+    "Elasticsearch",
+    "Databricks"
+  ],
+  "locations": [
+    "India",
+    "Remote"
+  ],
+  "remote_preference": "remote",
+  "minimum_salary_lpa": 55,
+  "target_salary_lpa": 80,
+  "years_experience": 15,
+  "exclude_keywords": [
+    "intern",
+    "junior",
+    " fresher"
+  ],
+  "preferred_employment": [
+    "full-time"
+  ]
+}

@@ -1,0 +1,4 @@
+title,company,location,remote,description,salary_lpa,apply_url,source,posted_date
+Senior Cloud Platform Architect,Example Tech,India,yes,"Azure AWS Kubernetes Terraform platform architecture leadership",75,https://example.com/job/1,Sample,2026-12-27
+DevOps Engineer,Example Services,Bengaluru,no,"CI CD Docker Linux Jenkins",30,https://example.com/job/2,Sample,2026-12-27
+Platform Engineering Lead,Example Cloud,India,yes,"AKS EKS Terraform SRE cloud architecture team leadership",65,https://example.com/job/3,Sample,2026-12-27
